@@ -50,7 +50,14 @@ function start(){
    const answer=await generate(question,rows);
    if(current===version)reply.textContent=answer;
   }catch(e){
-   if(current===version)reply.textContent=e.name==='TimeoutError'?'请求超时，请稍后重试。':e instanceof TypeError?'无法连接问答服务，请检查网络。':e.message;
+   if(current!==version)return;
+   reply.textContent=e.message;
+   if(e.transport && location.origin!==api){
+    const link=document.createElement('a');
+    link.href=api+'/demo#'+encodeURIComponent(question);
+    link.textContent='在兼容版中继续提问';
+    reply.append(document.createElement('br'),link);
+   }
   }finally{ask.disabled=false}
  };
  function run(){
@@ -71,16 +78,61 @@ function start(){
  }
  $('form').onsubmit=e=>{e.preventDefault();run()};run()
 }
-if(typeof document!=='undefined')start();
 
-async function generate(question,rows){
- if(!rows.length)throw new Error('请先输入可匹配的论文编号、方法或数据集，例如“使用 RAG 的论文有哪些研究方向？”');
- const res=await fetch('https://arxiv-kg-query-api.inspiringchar128.chatgpt.site/ask',{
-  method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},
-  body:question,signal:AbortSignal.timeout(55000),credentials:'omit'
+
+
+const api='https://arxiv-kg-query-api.inspiringchar128.chatgpt.site';
+function connectionError(message){return Object.assign(new Error(message),{transport:true})}
+async function direct(question){
+ const control=typeof AbortController==='function'?new AbortController():null;
+ const timer=setTimeout(()=>control?.abort(),55000);
+ try{
+  const res=await fetch(api+'/ask',{method:'POST',body:question,credentials:'omit',signal:control?.signal});
+  if(!res.headers.get('content-type')?.includes('application/json'))throw connectionError('服务返回了非预期页面，HTTP '+res.status+'。');
+  return await res.json();
+ }catch(e){
+  if(e.transport)throw e;
+  throw connectionError(e.name==='AbortError'?'模型响应超时。':'浏览器未能读取问答接口，可能是跨站连接受限。');
+ }finally{clearTimeout(timer)}
+}
+// 仅在尚未发送问题时允许自动切换通道，避免重复调用模型。
+function viaFrame(question){
+ return new Promise((resolve,reject)=>{
+  const frame=document.createElement('iframe');
+  frame.hidden=true;
+  frame.title='论文问答连接';
+  let sent=false;
+  function close(){clearTimeout(timer);window.removeEventListener('message',receive);frame.remove()}
+  function receive(event){
+   if(event.origin!==api||event.source!==frame.contentWindow)return;
+   if(event.data?.kind==='ready'&&!sent){
+    sent=true;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{close();reject(connectionError('模型响应超时，请稍后再试。'))},55000);
+    frame.contentWindow.postMessage({kind:'ask',question},api);
+   }else if(sent&&event.data?.kind==='result'){
+    close();
+    if(event.data.result)resolve(event.data.result);
+    else reject(connectionError('问答连接中断，未自动重复提交。'));
+   }
+  }
+  let timer=setTimeout(()=>{close();resolve(direct(question))},4500);
+  window.addEventListener('message',receive);
+  frame.src=api+'/bridge';
+  document.body.append(frame);
  });
- if(!res.headers.get('content-type')?.includes('application/json'))throw new Error('问答服务暂不可用，请稍后再试。');
- const result=await res.json();
- if(!res.ok||!result.answer)throw new Error(result.error||'模型未返回回答。');
- return result.answer+'\n\n'+result.model+' · 本次检索 '+result.total+' 篇，向模型提供 '+result.sources.length+' 篇';
+}
+async function generate(question,rows){
+ if(!rows.length)throw new Error('请输入能匹配的论文编号、方法或数据集。');
+ if(navigator.onLine===false)throw connectionError('设备当前离线，仍可查看下方图谱。');
+ const result=await (location.origin===api?direct(question):viaFrame(question));
+ if(!result.answer)throw new Error(result.error||'模型未返回正文。');
+ return '图谱匹配 '+result.total+' 篇 · 提供 '+result.sources.length+' 篇给 '+result.model+'\n\n'+result.answer.replace(/\*\*/g,'');
+}
+if(typeof document!=='undefined'){
+ if(location.origin===api&&location.hash){
+  try{document.querySelector('input').value=decodeURIComponent(location.hash.slice(1)).slice(0,180)}catch{}
+  history.replaceState(null,'',location.pathname);
+ }
+ start();
 }
