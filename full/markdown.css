@@ -1,0 +1,27 @@
+#reply{white-space:normal;min-width:0}
+#reply>small{display:block;border-top:1px solid #305068;padding-top:14px}
+.markdown{line-height:1.85;overflow-wrap:anywhere;margin-top:1rem}
+.markdown p,.markdown ul,.markdown ol,.markdown blockquote,.markdown pre,.markdown .table-flow{margin:.8rem 0;color:inherit}
+.markdown h1,.markdown h2,.markdown h3,.markdown h4,.markdown h5,.markdown h6{margin:1.35em 0 .5em;line-height:1.45;color:#f3fbff;font-size:1.1rem}
+.markdown h1{font-size:1.45rem}
+.markdown h2{font-size:1.25rem;border-left:3px solid #53ded5;padding-left:.65rem}
+.markdown>:first-child{margin-top:0}
+.markdown strong{color:#fff}
+.markdown ol,.markdown ul{padding-left:1.6em}
+.markdown li{margin:.35em 0}
+.markdown li::marker{color:#60dfd6}
+.markdown li>ul,.markdown li>ol{margin:.25em 0}
+.markdown blockquote{background:#102339;padding:.5em 1em;border-left:3px solid #65cfc6;color:#c7deea}
+.markdown blockquote p{margin:.25em 0}
+.markdown code{font: .9em/1.65 Consolas,monospace;color:#96ebe5;background:#091e32;border-radius:4px;padding:.13em .33em}
+.markdown pre,.markdown .table-flow{max-width:100%;overflow-x:auto;background:#0a2033;border-radius:8px}
+.markdown pre{padding:1em}
+.markdown pre code{padding:0;background:transparent;color:#e0effb}
+.markdown table{border-collapse:collapse;min-width:100%;text-align:left}
+.markdown th,.markdown td{border:1px solid #305066;padding:.5em .8em;min-width:6em}
+.markdown th{background:#183e52;color:#a6f1eb}
+.markdown tr:nth-child(even){background:#102b40}
+.markdown hr{border:0;border-top:1px solid #36536a;margin:1.4em 0}
+.markdown a{text-decoration:underline;text-underline-offset:3px}
+.markdown .paper-ref{font-variant-numeric:tabular-nums;white-space:nowrap}
+#ai .markdown p{font-size:1rem}

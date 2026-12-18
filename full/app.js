@@ -16,7 +16,7 @@ function start(){
   try{
    const rows=search(question);
    const answer=await generate(question,rows);
-   if(current===version)reply.textContent=answer;
+   if(current===version)displayAnswer(reply,answer);
   }catch(e){
    if(current!==version)return;
    reply.textContent=e.message;

@@ -43,6 +43,6 @@ async function generate(question,rows){
  }
  try{
   const answer=await analyze(question,rows,call,(i,n)=>{button.textContent=i>n?'汇总证据…':'分析 '+i+'/'+n});
-  return (rows.length?'已分析全部 '+rows.length+' 篇命中论文':'未命中图谱，以下仅为背景知识')+'\n\n'+answer.replace(/\*\*/g,'')
+  return {meta:(rows.length?'已分析全部 '+rows.length+' 篇命中论文':'未命中图谱，以下仅为背景知识'),text:answer}
  }finally{button.textContent='生成回答'}
 }

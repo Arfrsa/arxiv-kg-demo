@@ -48,7 +48,7 @@ function start(){
   try{
    const rows=search(question);
    const answer=await generate(question,rows);
-   if(current===version)reply.textContent=answer;
+   if(current===version)displayAnswer(reply,answer);
   }catch(e){
    if(current!==version)return;
    reply.textContent=e.message;
@@ -127,7 +127,7 @@ async function generate(question,rows){
  if(navigator.onLine===false)throw connectionError('设备当前离线，仍可查看下方图谱。');
  const result=await (location.origin===api?direct(question):viaFrame(question));
  if(!result.answer)throw new Error(result.error||'模型未返回正文。');
- return '图谱匹配 '+result.total+' 篇 · 提供 '+result.sources.length+' 篇给 '+result.model+'\n\n'+result.answer.replace(/\*\*/g,'');
+ return {meta:'图谱匹配 '+result.total+' 篇 · 提供 '+result.sources.length+' 篇给 '+result.model,text:result.answer};
 }
 if(typeof document!=='undefined'){
  if(location.origin===api&&location.hash){

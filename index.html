@@ -7,7 +7,7 @@
 #ask{background:#65e8de;color:#092138;font-weight:700}
 button:disabled{opacity:.6;cursor:wait}#ai p{font-size:14px;margin:8px 0}
 @media(max-width:600px){#ai{padding:14px}form{gap:4px}}
-</style>
+</style><link rel="stylesheet" href="markdown.css?v=md1">
 <main><header><b><i>✧</i> 论文图谱</b><small>arXiv　/　2021 – 2025</small></header>
 <section><small>知识图谱课程实践　·　1,000 篇论文</small><h1>从问题找到论文证据</h1><p>输入方法、数据集或论文编号，在本地查询图谱关系。</p><svg viewBox="0 0 300 200" id="net" aria-hidden="true"></svg></section>
 <form><input aria-label="论文问题" maxlength="180" required value="哪些论文使用了 RAG？"><button>查图谱</button></form>
@@ -19,4 +19,4 @@ button:disabled{opacity:.6;cursor:wait}#ai p{font-size:14px;margin:8px 0}
 <details><summary>离线模型如何回答问题？</summary><p>浏览器内的字符 n-gram 最近质心分类器识别使用、提出、引用、评估和研究五类意图。实体按英文名称、缩写或常用中文别名匹配，图谱查询返回论文及关系。支持年份、多个实体交集和按论文编号查引用。未识别实体时可尝试英文标题关键词。仅覆盖收录的论文和已抽取的边，未命中不代表没有相关研究。</p></details>
 <details><summary>课程实验结果 · GraphRAG 与向量 RAG</summary><p>原实验共 20 题，其中 14 题按论文编号计算 F1。GraphRAG 为 0.626，向量 RAG 为 0.253。题目来自图谱模板，可能有利于图检索。这里展示的是原实验记录，当前轻量模型未参与该对比。</p></details>
 <footer>数据来源　arXiv · Semantic Scholar　｜　图谱查询在本地完成，生成回答需要联网，原文链接需要联网。</footer></main>
-<script src="data.js"></script><script src="app.js?v=mobile2"></script></html>
+<script src="data.js"></script><script src="markdown.js?v=md1"></script><script src="app.js?v=md1"></script></html>

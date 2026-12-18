@@ -20,9 +20,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         name = self.path.split("?")[0].lstrip("/") or "index.html"
-        if name not in {"index.html","app.js","graph.js","data.js","subgraph.js","model.js"}:
+        if name not in {"index.html","app.js","graph.js","data.js","subgraph.js","model.js","markdown.js","markdown.css"}:
             return self.send_error(404)
-        kind = "text/html" if name.endswith(".html") else "text/javascript"
+        kind = "text/html" if name.endswith(".html") else "text/css" if name.endswith(".css") else "text/javascript"
         self.respond(200, kind, (ROOT / name).read_bytes())
 
     def do_POST(self):
